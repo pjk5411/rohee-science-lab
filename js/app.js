@@ -11,7 +11,7 @@ const tabs = document.getElementById('tabs');
 export const state = { guardian: false, user: null };
 
 function header() {
-  top_.replaceChildren(
+  top_.replaceChildren(...[
     h('a', { href: '#/home', class: 'brand' }, h('small', {}, 'SCIENCE LAB'), h('b', { id: 'brandName' }, '어린이 과학 연구 일지')),
     state.user && h('button', {
       class: 'mode' + (state.guardian ? ' on' : ''), type: 'button',
@@ -22,7 +22,7 @@ function header() {
         state.guardian = !state.guardian;
         header(); render();
       }
-    }, state.guardian ? '보호자 모드 켜짐' : '보호자'));
+    }, state.guardian ? '보호자 모드 켜짐' : '보호자')].filter(Boolean));
 }
 
 function nav(route) {
