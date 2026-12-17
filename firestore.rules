@@ -1,0 +1,54 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // YOUR_UID 를 보호자 계정의 사용자 UID 로 바꾸세요. 바꾸기 전에는 아무도 접근할 수 없습니다.
+    function mine(uid) {
+      return request.auth != null && request.auth.uid == uid && uid in ['YOUR_UID'];
+    }
+    function okCreate() {
+      return request.resource.data.version == 1
+        && request.resource.data.createdAt == request.time;
+    }
+    // 고칠 때는 같은 작업 안에서 수정 이력이 반드시 새로 생겨야 합니다.
+    function okUpdate(revPath) {
+      return request.resource.data.version == resource.data.version + 1
+        && request.resource.data.createdAt == resource.data.createdAt
+        && !exists(revPath) && existsAfter(revPath);
+    }
+
+    match /users/{uid}/checks/{id} {
+      allow read, create: if mine(uid);
+      allow update, delete: if false;
+    }
+
+    match /users/{uid}/projects/{pid} {
+      allow read: if mine(uid);
+      allow create: if mine(uid) && okCreate();
+      allow update: if mine(uid) && okUpdate(/databases/$(database)/documents/users/$(uid)/projects/$(pid)/revisions/$(request.resource.data.lastRevisionId));
+      allow delete: if false;
+
+      match /revisions/{rid} {
+        allow read: if mine(uid);
+        allow create: if mine(uid)
+          && getAfter(/databases/$(database)/documents/users/$(uid)/projects/$(pid)).data.lastRevisionId == rid
+          && request.resource.data.data == get(/databases/$(database)/documents/users/$(uid)/projects/$(pid)).data;
+        allow update, delete: if false;
+      }
+
+      match /observations/{oid} {
+        allow read: if mine(uid);
+        allow create: if mine(uid) && okCreate();
+        allow update: if mine(uid) && okUpdate(/databases/$(database)/documents/users/$(uid)/projects/$(pid)/observations/$(oid)/revisions/$(request.resource.data.lastRevisionId));
+        allow delete: if false;
+
+        match /revisions/{rid} {
+          allow read: if mine(uid);
+          allow create: if mine(uid)
+            && getAfter(/databases/$(database)/documents/users/$(uid)/projects/$(pid)/observations/$(oid)).data.lastRevisionId == rid
+            && request.resource.data.data == get(/databases/$(database)/documents/users/$(uid)/projects/$(pid)/observations/$(oid)).data;
+          allow update, delete: if false;
+        }
+      }
+    }
+  }
+}
