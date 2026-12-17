@@ -1,9 +1,10 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
-    // YOUR_UID 를 보호자 계정의 사용자 UID 로 바꾸세요. 바꾸기 전에는 아무도 접근할 수 없습니다.
-    function mine(uid) {
-      return request.auth != null && request.auth.uid == uid && uid in ['YOUR_UID'];
+    // YOUR_UID 를 가족 계정의 사용자 UID 로 바꾸세요(여러 명이면 'a', 'b'). 바꾸기 전에는 아무도 접근할 수 없습니다.
+    // 콘솔에서 바꾼 규칙은 공개 저장소에 올리지 않습니다.
+    function family() {
+      return request.auth != null && request.auth.uid in ['YOUR_UID'];
     }
     function okCreate() {
       return request.resource.data.version == 1
@@ -16,36 +17,36 @@ service cloud.firestore {
         && !exists(revPath) && existsAfter(revPath);
     }
 
-    match /users/{uid}/checks/{id} {
-      allow read, create: if mine(uid);
+    match /labs/family/checks/{id} {
+      allow read, create: if family();
       allow update, delete: if false;
     }
 
-    match /users/{uid}/projects/{pid} {
-      allow read: if mine(uid);
-      allow create: if mine(uid) && okCreate();
-      allow update: if mine(uid) && okUpdate(/databases/$(database)/documents/users/$(uid)/projects/$(pid)/revisions/$(request.resource.data.lastRevisionId));
+    match /labs/family/projects/{pid} {
+      allow read: if family();
+      allow create: if family() && okCreate();
+      allow update: if family() && okUpdate(/databases/$(database)/documents/labs/family/projects/$(pid)/revisions/$(request.resource.data.lastRevisionId));
       allow delete: if false;
 
       match /revisions/{rid} {
-        allow read: if mine(uid);
-        allow create: if mine(uid)
-          && getAfter(/databases/$(database)/documents/users/$(uid)/projects/$(pid)).data.lastRevisionId == rid
-          && request.resource.data.data == get(/databases/$(database)/documents/users/$(uid)/projects/$(pid)).data;
+        allow read: if family();
+        allow create: if family()
+          && getAfter(/databases/$(database)/documents/labs/family/projects/$(pid)).data.lastRevisionId == rid
+          && request.resource.data.data == get(/databases/$(database)/documents/labs/family/projects/$(pid)).data;
         allow update, delete: if false;
       }
 
       match /observations/{oid} {
-        allow read: if mine(uid);
-        allow create: if mine(uid) && okCreate();
-        allow update: if mine(uid) && okUpdate(/databases/$(database)/documents/users/$(uid)/projects/$(pid)/observations/$(oid)/revisions/$(request.resource.data.lastRevisionId));
+        allow read: if family();
+        allow create: if family() && okCreate();
+        allow update: if family() && okUpdate(/databases/$(database)/documents/labs/family/projects/$(pid)/observations/$(oid)/revisions/$(request.resource.data.lastRevisionId));
         allow delete: if false;
 
         match /revisions/{rid} {
-          allow read: if mine(uid);
-          allow create: if mine(uid)
-            && getAfter(/databases/$(database)/documents/users/$(uid)/projects/$(pid)/observations/$(oid)).data.lastRevisionId == rid
-            && request.resource.data.data == get(/databases/$(database)/documents/users/$(uid)/projects/$(pid)/observations/$(oid)).data;
+          allow read: if family();
+          allow create: if family()
+            && getAfter(/databases/$(database)/documents/labs/family/projects/$(pid)/observations/$(oid)).data.lastRevisionId == rid
+            && request.resource.data.data == get(/databases/$(database)/documents/labs/family/projects/$(pid)/observations/$(oid)).data;
           allow update, delete: if false;
         }
       }

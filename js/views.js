@@ -38,7 +38,7 @@ function img(p, cls) {
 
 export function driveBar(after) {
   if (drive.connected()) return null;
-  return h('div', { class: 'card notice' }, h('b', {}, '사진을 보거나 올리려면 구글 드라이브를 연결해요'),
+  return h('div', { class: 'card notice' }, h('b', {}, '사진을 보거나 올리려면 구글 드라이브를 한 번 더 확인해요'),
     h('button', { class: 'btn', type: 'button', onclick: e => {
       const bar = e.target.parentNode;
       drive.connect().then(() => { bar.remove(); toast(`드라이브 연결: ${drive.account()}`); after?.(); }, err => toast(err.message, true));
@@ -305,9 +305,9 @@ function guardian(ctx) {
       h('p', {}, drive.connected() ? drive.account() : '연결되어 있지 않아요'),
       h('button', { class: 'btn ghost', onclick: () => drive.connect(true).then(() => { store.clearCache(); ctx.rerender(); }, e => toast(e.message, true)) }, '구글 계정 골라 연결'),
       h('p', { class: 'hint' }, '사진은 항상 같은 구글 계정에 저장해 주세요. 드라이브에서 직접 지우거나 공유를 켜지 마세요.')),
-    h('section', { class: 'card' }, h('h3', {}, '계정'), h('p', {}, ctx.state.user.email),
-      h('button', { class: 'btn ghost', onclick: () => confirm('로그아웃할까요?') && ctx.signOut() }, '로그아웃')),
-    h('p', { class: 'hint' }, '보호자 모드는 실수를 막는 화면 구분입니다. 자료 보안은 로그인과 Firebase 규칙이 담당합니다.'));
+    h('section', { class: 'card' }, h('h3', {}, '이 기기 연결'), h('p', {}, ctx.state.user.email),
+      h('button', { class: 'btn ghost', onclick: () => confirm('이 기기의 연결을 해제할까요? 저장한 기록은 지워지지 않아요.') && ctx.signOut() }, '이 기기 연결 해제')),
+    h('p', { class: 'hint' }, '보호자 모드는 실수를 막는 화면 구분입니다. 자료 보안은 구글 계정과 Firebase 규칙이 담당합니다.'));
 }
 
 export const views = { home, plan, journal, obs, guardian };

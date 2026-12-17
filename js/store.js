@@ -1,11 +1,11 @@
-import { F, auth, db } from './firebase.js';
+import { F, db } from './firebase.js';
 import * as drive from './drive.js';
 import { uid4 } from './util.js';
 import { makeThumb, sha256 } from './image.js';
 
 export const PID = '001';
-const uid = () => auth.currentUser.uid;
-const base = () => ['users', uid(), 'projects', PID];
+// 가족이 함께 쓰는 하나의 연구실
+const base = () => ['labs', 'family', 'projects', PID];
 const projectRef = () => F.doc(db, ...base());
 const obsCol = () => F.collection(db, ...base(), 'observations');
 const obsRef = id => F.doc(db, ...base(), 'observations', id);
@@ -94,7 +94,7 @@ export async function selfCheck(report) {
     catch (e) { report(false, `${name} — ${e.code || e.message}`); return false; }
   };
   await step('Firestore에서 내 자료 읽기', () => F.getDoc(projectRef()));
-  const ref = F.doc(db, 'users', uid(), 'checks', uid4());
+  const ref = F.doc(db, 'labs', 'family', 'checks', uid4());
   if (await step('Firestore에 점검 문서 저장', () => F.setDoc(ref, { at: F.serverTimestamp() }))) {
     await step('점검 문서 덮어쓰기 차단', async () => {
       try { await F.setDoc(ref, { at: F.serverTimestamp() }); } catch (e) { if (e.code === 'permission-denied') return; throw e; }

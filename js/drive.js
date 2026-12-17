@@ -1,13 +1,19 @@
 // 사진 원본과 미리보기는 연결한 구글 드라이브에 저장합니다.
-// drive.file 권한: 이 앱이 만든 파일만 다룹니다. 접속 토큰은 메모리에만 두고 저장하지 않습니다.
+// drive.file 권한: 이 앱이 만든 파일만 다룹니다.
+// 접속 토큰(약 1시간)은 다시 열 때 재사용하려고 이 기기에만 두고, 만료·해제 때 지웁니다.
 import { googleClientId } from './firebase-config.js';
 
-const SCOPE = 'https://www.googleapis.com/auth/drive.file';
+const DRIVE_SCOPE = 'https://www.googleapis.com/auth/drive.file';
+// openid·email 은 같은 인증 1번으로 Firestore 접근(가족 계정 확인)까지 하기 위한 것입니다.
+const SCOPE = 'openid email profile ' + DRIVE_SCOPE;
+const KEY = 'sciencelab.drive';
 const API = 'https://www.googleapis.com/drive/v3';
 const UPLOAD = 'https://www.googleapis.com/upload/drive/v3/files';
 const FOLDER = 'SCIENCE LAB 관찰사진';
 
-let client, token = '', expires = 0, folderId = '', email = '', pending;
+let client, token = '', expires = 0, folderId = '', email = '', pending, onToken;
+try { ({ token, expires, email } = JSON.parse(localStorage.getItem(KEY)) || {}); } catch { /* 저장소를 못 쓰면 다시 연결합니다 */ }
+export const setSignIn = fn => (onToken = fn);
 export const connected = () => !!token && Date.now() < expires - 60000;
 export const account = () => email;
 
@@ -19,7 +25,7 @@ export function loadDrive() {
       client = google.accounts.oauth2.initTokenClient({
         client_id: googleClientId, scope: SCOPE,
         callback: r => {
-          if (r.error || !google.accounts.oauth2.hasGrantedAllScopes(r, SCOPE)) return pending?.no(new Error('드라이브 권한을 허용하지 않았어요'));
+          if (r.error || !google.accounts.oauth2.hasGrantedAllScopes(r, DRIVE_SCOPE)) return pending?.no(new Error('드라이브 권한을 허용하지 않았어요'));
           token = r.access_token; expires = Date.now() + r.expires_in * 1000; folderId = '';
           pending?.ok();
         },
@@ -35,17 +41,30 @@ export function loadDrive() {
 // 반드시 버튼을 누른 순간에 불러야 팝업이 열립니다.
 export async function connect(choose) {
   if (!client) throw new Error('잠시 뒤 다시 눌러 주세요');
-  await new Promise((ok, no) => { pending = { ok, no }; client.requestAccessToken(choose ? { prompt: 'select_account' } : {}); });
+  await new Promise((ok, no) => {
+    pending = { ok, no };
+    client.requestAccessToken(choose ? { prompt: 'select_account' } : { prompt: '', ...(email ? { login_hint: email } : {}) });
+  });
   const r = await call(`${API}/about?fields=user(emailAddress)`);
   email = (await r.json()).user?.emailAddress || '';
+  await onToken?.(token);
+  try { localStorage.setItem(KEY, JSON.stringify({ token, expires, email })); } catch { /* 이번 실행에서만 유지 */ }
 }
 
-export function disconnect() { token = ''; expires = 0; folderId = ''; email = ''; }
+export function disconnect() {
+  token = ''; expires = 0; folderId = ''; email = '';
+  try { localStorage.removeItem(KEY); } catch { /* 무시 */ }
+}
+// 토큰만 버립니다(계정 힌트는 남겨 다시 연결을 쉽게).
+function expire() {
+  token = ''; expires = 0;
+  try { localStorage.removeItem(KEY); } catch { /* 무시 */ }
+}
 
 async function call(url, opt = {}) {
   if (!connected()) throw new Error('구글 드라이브를 먼저 연결해 주세요');
   const r = await fetch(url, { ...opt, headers: { ...opt.headers, Authorization: 'Bearer ' + token } });
-  if (r.status === 401) { disconnect(); throw new Error('드라이브 연결이 만료됐어요. 다시 연결해 주세요'); }
+  if (r.status === 401) { expire(); throw new Error('드라이브 연결이 만료됐어요. 다시 연결해 주세요'); }
   if (r.status === 404) throw new Error('파일이 없어요. 사진을 저장한 구글 계정인지 확인해 주세요');
   if (!r.ok) {
     const msg = (await r.json().catch(() => null))?.error?.message;

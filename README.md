@@ -6,20 +6,21 @@ GitHub Pages에서 도는 모바일 웹앱입니다. **유료 결제 없이** �
 
 ## 설정 (노트북에서 한 번만, 결제 카드 등록 금지)
 1. console.firebase.google.com → 프로젝트 만들기. 요금제는 **Spark** 그대로.
-2. Authentication → **이메일/비밀번호** 켜기 → 보호자 사용자 1명 추가 → **사용자 UID** 복사.
-3. Authentication → 설정 → 사용자 작업 → **가입 허용 끄기**. 승인된 도메인에 `<GitHub 아이디>.github.io` 추가.
+2. Authentication → 로그인 방법 → **Google** 사용 설정. (앱에는 아이디·비밀번호 화면이 없습니다)
+3. Authentication → 설정 → 승인된 도메인에 `<GitHub 아이디>.github.io` 추가.
 4. Firestore Database → 만들기 → 프로덕션 모드, 위치 asia-northeast3(서울).
 5. 프로젝트 설정 → 내 앱 → 웹 → `firebaseConfig` 값을 `js/firebase-config.js`에 넣기.
-6. Firestore 규칙 탭에 `firestore.rules`를 붙여 넣고 `YOUR_UID`를 바꿔 **게시**.
+6. Firestore 규칙 탭에 `firestore.rules`를 붙여 넣고 **게시**.
 7. console.cloud.google.com (같은 프로젝트) → API 및 서비스 → **Google Drive API** 사용 설정.
 8. Google 인증 플랫폼 → 브랜딩 입력 → 대상 **외부** → 데이터 액세스에 `.../auth/drive.file` 추가 → **앱 게시(프로덕션)**.
-9. 클라이언트 → 만들기 → **웹 애플리케이션** → 승인된 JavaScript 원본 `https://<GitHub 아이디>.github.io` → 클라이언트 ID를 `js/firebase-config.js`의 `googleClientId`에 넣기.
+9. 클라이언트 → Firebase가 만든 **Web client (auto created by Google Service)** 선택 → 승인된 JavaScript 원본 `https://<GitHub 아이디>.github.io` → 클라이언트 ID를 `js/firebase-config.js`의 `googleClientId`에 넣기.
+10. 게시된 앱에서 **구글 계정으로 연결**을 한 번 누르면 UID가 표시됩니다. 6번 규칙의 `YOUR_UID`에 넣고 게시한 뒤, Authentication → 설정 → 사용자 작업에서 **가입 허용을 끄기**.
 
 ## 스마트폰 테스트
-1. 게시 주소를 크롬으로 열고 로그인.
+1. 게시 주소를 크롬으로 열고 처음 한 번만 연결.
 2. **보호자** 켜기 → 보호자 탭 → 드라이브 연결 → **점검 시작** → 6줄 모두 ✔.
 3. 계획서 저장(담근 시각 포함) → 0일차·1일차에 갤러리 원본 사진 등록.
-4. 앱을 껐다 켠 뒤 드라이브를 다시 연결해 사진과 원본 확대 확인.
+4. 앱을 껐다 켜면 바로 홈이 나오고 사진이 보이는지 확인. 1시간이 지나면 '연결' 버튼을 한 번 누릅니다.
 5. 보호자 모드: 고치기 → 수정 이력 → 숨기기 → 되살리기.
 6. 비행기 모드에서 저장하면 실패 안내가 나와야 합니다.
 
@@ -27,3 +28,4 @@ GitHub Pages에서 도는 모바일 웹앱입니다. **유료 결제 없이** �
 - 드라이브 연결은 보통 1시간 뒤 만료되어 버튼을 다시 눌러야 합니다.
 - 사진은 늘 같은 구글 계정에 저장하세요. Drive 앱에서 직접 지우거나 공유를 켜지 마세요(앱이 막을 수 없습니다).
 - 아이 계정이 Family Link 관리 계정이면 외부 앱 접근이 제한될 수 있습니다.
+- 접속 토큰(약 1시간)은 이 기기 브라우저에만 저장됩니다. 남의 기기에서는 사용 후 '이 기기 연결 해제'를 누르세요.

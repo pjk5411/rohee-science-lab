@@ -35,6 +35,7 @@ function nav(route) {
 
 let seq = 0, lastHash = '';
 async function render() {
+  if (!state.user) return welcome();
   const my = ++seq;
   lastHash = location.hash;
   const [route = 'home', a, b] = location.hash.replace(/^#\//, '').split('?')[0].split('/').filter(Boolean);
@@ -47,7 +48,7 @@ async function render() {
     // 이름은 코드에 넣지 않고, 로그인 뒤 저장된 계획서에서 읽습니다.
     document.getElementById('brandName').textContent = project?.researcher ? `${project.researcher}의 과학 연구 일지` : '어린이 과학 연구 일지';
     const fn = views[route] || views.home;
-    const el = fn({ project, observations, state, a, b, query, rerender: render, signOut: () => A.signOut(auth) });
+    const el = fn({ project, observations, state, a, b, query, rerender: render, signOut: () => { drive.disconnect(); return A.signOut(auth); } });
     view.replaceChildren(el);
     scrollTo(0, 0);
   } catch (e) {
@@ -64,31 +65,28 @@ function denied() {
   const id = state.user.uid;
   view.replaceChildren(h('section', { class: 'card' },
     h('h2', {}, '아직 열람 권한이 없어요'),
-    h('p', {}, '아래 사용자 UID를 firestore.rules 의 YOUR_UID 자리에 넣고 게시하세요.'),
+    h('p', {}, '가족 계정이 맞다면, 아래 사용자 UID를 firestore.rules 의 YOUR_UID 자리에 넣고 게시하세요.'),
     h('code', { class: 'uid' }, id),
     h('button', { class: 'btn', onclick: () => navigator.clipboard.writeText(id).then(() => toast('UID를 복사했어요'), () => toast('길게 눌러 복사해 주세요', true)) }, 'UID 복사'),
     h('button', { class: 'btn ghost', onclick: render }, '다시 확인'),
-    h('button', { class: 'btn ghost', onclick: () => A.signOut(auth) }, '로그아웃')));
+    h('button', { class: 'btn ghost', onclick: () => { drive.disconnect(); A.signOut(auth); } }, '다른 계정으로 연결')));
 }
 
-function login() {
+// 처음 한 번(또는 연결을 해제한 뒤)만 보이는 홈. 별도 아이디·비밀번호는 없습니다.
+function welcome() {
   tabs.hidden = true;
-  const email = h('input', { type: 'email', autocomplete: 'username', required: true });
-  const pw = h('input', { type: 'password', autocomplete: 'current-password', required: true });
-  const btn = h('button', { class: 'btn', type: 'submit' }, '연구실 들어가기');
-  view.replaceChildren(h('form', { class: 'card', onsubmit: async e => {
-    e.preventDefault(); btn.disabled = true;
-    try { await A.signInWithEmailAndPassword(auth, email.value.trim(), pw.value); }
-    catch (err) { toast('로그인하지 못했어요. 이메일·비밀번호를 확인해 주세요. (' + (err.code || '') + ')', true); btn.disabled = false; }
-  } }, h('h2', {}, '보호자 로그인'), h('p', { class: 'hint' }, 'Firebase 콘솔에서 만든 계정으로 들어갑니다. 이 기기에서는 로그인이 유지됩니다.'),
-    h('label', {}, '이메일', email), h('label', {}, '비밀번호', pw), btn));
+  view.replaceChildren(h('div', {},
+    h('section', { class: 'hero' }, h('p', { class: 'eyebrow' }, 'PROJECT 001'), h('h1', {}, '콜라에 담근 유치는 시간에 따라 어떻게 변할까?')),
+    h('section', { class: 'card' }, h('h2', {}, '우리 가족 연구 기록 연결'),
+      h('p', {}, '이 기기에서 처음 한 번만 누르면 됩니다. 기록과 사진은 가족 계정만 볼 수 있어요.'),
+      h('button', { class: 'btn big', onclick: () => drive.connect(true).catch(e => toast(e.message, true)) }, '구글 계정으로 연결'))));
 }
 
 function setupGuide() {
   view.replaceChildren(h('section', { class: 'card' },
     h('h2', {}, 'Firebase 설정이 필요해요'),
     h('p', {}, '설정 전에는 아무것도 저장되지 않아서 기록 화면을 열지 않습니다.'),
-    h('ol', {}, ['Firebase 프로젝트 만들기 (무료 Spark 요금제 그대로)', 'Authentication에서 이메일/비밀번호를 켜고 보호자 계정 1개 만들기',
+    h('ol', {}, ['Firebase 프로젝트 만들기 (무료 Spark 요금제 그대로)', 'Authentication에서 Google 로그인 제공자 켜기',
       'Firestore 만들기, Google Drive API 켜고 OAuth 클라이언트 ID 만들기', 'js/firebase-config.js 에 웹 앱 설정값 넣기', 'firestore.rules 에 UID를 넣고 게시하기'].map(t => h('li', {}, t))),
     h('p', { class: 'hint' }, '자세한 순서는 README.md 에 있습니다.')));
 }
@@ -97,18 +95,21 @@ addEventListener('hashchange', () => {
   if (location.hash === lastHash) return;
   if (isDirty() && !confirm('저장하지 않은 내용이 있어요. 이 화면을 나갈까요?')) { location.hash = lastHash; return; }
   setDirty(false);
-  if (state.user) render();
+  render();
 });
 addEventListener('beforeunload', e => { if (isDirty()) e.preventDefault(); });
 
 header();
 if (!configured) setupGuide();
 else Promise.all([initFirebase(), drive.loadDrive()]).then(() => {
+  drive.setSignIn(async token => {
+    if (auth.currentUser?.email === drive.account()) return;
+    await A.signInWithCredential(auth, A.GoogleAuthProvider.credential(null, token));
+  });
   A.onAuthStateChanged(auth, user => {
     state.user = user; state.guardian = false; setDirty(false); store.clearCache();
-    if (!user) drive.disconnect();
     header();
-    if (user) render(); else { seq++; login(); }
+    seq++; render();
   });
 }).catch(e => {
   console.error(e);
