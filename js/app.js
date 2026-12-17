@@ -107,6 +107,9 @@ else Promise.all([initFirebase(), drive.loadDrive()]).then(() => {
     await A.signInWithCredential(auth, A.GoogleAuthProvider.credential(null, token));
   });
   A.onAuthStateChanged(auth, user => {
+    // 로그아웃됐거나 계정이 다르면 저장해 둔 드라이브 토큰과 화면의 사진을 버립니다.
+    if (!user || (drive.account() && drive.account() !== user.email)) drive.disconnect();
+    document.querySelectorAll('dialog').forEach(d => d.remove());
     state.user = user; state.guardian = false; setDirty(false); store.clearCache();
     header();
     seq++; render();

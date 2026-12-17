@@ -5,3 +5,6 @@
 *.heic
 serviceAccount*.json
 SPEC.md
+node_modules/
+tests/package-lock.json
+*.log

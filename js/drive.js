@@ -47,7 +47,7 @@ export async function connect(choose) {
   });
   const r = await call(`${API}/about?fields=user(emailAddress)`);
   email = (await r.json()).user?.emailAddress || '';
-  await onToken?.(token);
+  try { await onToken?.(token); } catch (e) { disconnect(); throw e; }
   try { localStorage.setItem(KEY, JSON.stringify({ token, expires, email })); } catch { /* 이번 실행에서만 유지 */ }
 }
 

@@ -1,4 +1,4 @@
-import { F, db } from './firebase.js';
+import { F, auth, db } from './firebase.js';
 import * as drive from './drive.js';
 import { uid4 } from './util.js';
 import { makeThumb, sha256 } from './image.js';
@@ -57,6 +57,7 @@ export async function loadRevisions(obsId) {
 // 사진 파일은 구글 드라이브에, Firestore에는 파일 ID 등 정보만 저장합니다.
 export async function uploadPhoto(obsId, file, capturedAt, progress) {
   online();
+  if (drive.account() !== auth.currentUser?.email) throw new Error('드라이브 계정과 기록 계정이 달라요. 다시 연결해 주세요.');
   if (!/^image\//.test(file.type)) throw new Error(`${file.name}: 사진 파일이 아니에요.`);
   if (file.size >= 20 * 1024 * 1024) throw new Error(`${file.name}: 20MB보다 커요.`);
   progress('사진 준비 중');
