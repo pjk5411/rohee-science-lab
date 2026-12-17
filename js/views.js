@@ -494,11 +494,12 @@ function poster({ project: p, observations, rerender }) {
         p?.colaHistory?.length
           ? h('ul', { class: 'p-list' }, p.colaHistory.map(c => h('li', {}, fmt(date(c.at)) + (c.memo ? ' — ' + c.memo : ''))))
           : h('p', { class: 'empty' }, '교체한 기록이 없어요'))),
-    sec('04', '날짜별 관찰 기록',
+    sec('04', '사진으로 비교',
       shot.length
         ? h('div', { class: 'poster-photos' }, pic(first, '처음'),
             latest !== first ? pic(latest, '최근') : h('figure', { class: 'empty-photo' }, h('p', {}, '아직 비교할 사진이 한 장이에요.\n날이 지나면 여기에 나란히 들어가요.')))
-        : h('div', { class: 'poster-photos' }, h('figure', { class: 'empty-photo' }, h('p', {}, '관찰 사진을 올리면 여기에 나란히 들어가요'))),
+        : h('div', { class: 'poster-photos' }, h('figure', { class: 'empty-photo' }, h('p', {}, '관찰 사진을 올리면 여기에 나란히 들어가요')))),
+    sec('05', '날짜별 관찰 기록',
       list.length
         ? [h('div', { class: 'p-days' }, list.map(dayCard)),
           h('table', { class: 'p-table print-only' },
@@ -507,13 +508,13 @@ function poster({ project: p, observations, rerender }) {
               h('th', { scope: 'row' }, `${o.dayNumber}일차`), h('td', {}, shortDate(date(o.observedAt))),
               rows.map(([, k]) => h('td', { class: o[k] ? '' : 'empty' }, o[k] || '–'))))))]
         : h('p', { class: 'empty' }, '아직 저장한 관찰 기록이 없어요.')),
-    sec('05', '치아 구조로 살펴본 원리',
+    sec('06', '치아 구조로 살펴본 원리',
       h('div', { class: 'p-tooth' }, toothSVG(),
         h('ul', { class: 'p-list' },
           h('li', {}, '치아 머리 겉은 법랑질이라는 단단한 갑옷이 막고 있어 색이 천천히 변해요.'),
           h('li', {}, '치아 뿌리 겉은 시멘트질이라 얇고 무르고, 안쪽 상아질에는 작은 구멍이 많아 콜라 색소와 산이 먼저 스며들어요.'),
           h('li', {}, '겉색 변화만으로는 탈회(녹는 것)를 확정할 수 없어요. 색은 스며든 색소의 흔적이에요.')))),
-    sec('06', '탐구의 한계와 더 알아보고 싶은 점',
+    sec('07', '탐구의 한계와 더 알아보고 싶은 점',
       h('ul', { class: 'p-list' },
         h('li', {}, '유치 1개만 관찰했어요.'),
         h('li', {}, '물에 담근 치아 같은 대조군이 없어요.'),

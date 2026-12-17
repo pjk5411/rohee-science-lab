@@ -155,18 +155,18 @@ body.wide main{max-width:980px}
   #top,#tabs,#banner,#toast,.noprint,.notice,.loading,dialog.light{display:none!important}
   main,body.wide main{max-width:none;margin:0;padding:0}
   .card,.p-sec,.hero{box-shadow:none}
-  .poster-head{border-radius:0;padding:5mm;margin:0 0 3mm}
-  .poster-head h1{font-size:19pt;margin-bottom:2mm}
+  .poster-head{border-radius:0;padding:4mm 5mm;margin:0 0 2.5mm}
+  .poster-head h1{font-size:17pt;margin-bottom:1.5mm}
   .poster-kicker{font-size:7.5pt;margin-bottom:2mm}
   .poster-meta{font-size:9pt}
-  .p-sec{margin:0 0 3mm;padding:3.5mm;border-radius:0;border-color:#bbb}
+  .p-sec{margin:0 0 2.5mm;padding:3.2mm;border-radius:0;border-color:#bbb}
   .p-sec h2{font-size:12pt;margin:0 0 2.5mm;padding-bottom:1.5mm;border-color:#bbb}
   .p-no{font-size:9pt;padding:0 2mm;border-radius:2mm}
   .p-field{margin-bottom:2.5mm}
   .p-field b{font-size:8pt}
   .p-grid{grid-template-columns:1fr 1fr;gap:0 6mm}
   .poster-photos{gap:4mm;margin-bottom:3mm}
-  .poster-photos img{height:46mm;aspect-ratio:auto;background:#f2ece0}
+  .poster-photos img{height:42mm;aspect-ratio:auto;background:#f2ece0}
   .empty-photo{min-height:40mm}
   .p-days{display:none}
   .p-table,.p-table.print-only{display:table;font-size:7.6pt;line-height:1.32}
