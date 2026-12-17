@@ -11,4 +11,4 @@ export const firebaseConfig = {
 
 // 구글 드라이브 연결용 OAuth 클라이언트 ID (웹 애플리케이션). 공개돼도 되는 값입니다.
 // "클라이언트 보안 비밀(secret)"은 절대 넣지 마세요.
-export const googleClientId = "";
+export const googleClientId = "613682324407-binglfka6g66vnfsdmntrr5ctdlvciag.apps.googleusercontent.com";
