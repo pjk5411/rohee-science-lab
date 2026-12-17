@@ -10,8 +10,8 @@ h1{font-size:1.55rem;margin:.6rem 0}h2{font-size:1.2rem;margin:1.6rem 0 .6rem}h3
 main{max-width:640px;margin:0 auto;padding:12px 16px 120px}
 #tabs{position:fixed;inset:auto 0 0 0;display:flex;background:var(--card);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom);z-index:5}
 #tabs[hidden]{display:none}
-#tabs a{flex:1;display:flex;flex-direction:column;align-items:center;padding:8px 2px;text-decoration:none;color:var(--soft);font-size:.85rem;border-top:3px solid transparent}
-#tabs a.on{color:var(--teal);border-top-color:var(--teal);font-weight:700}#tabs i{font-style:normal;font-size:1.35rem}
+#tabs a{flex:1 1 0;min-width:0;overflow:hidden;white-space:nowrap;display:flex;flex-direction:column;align-items:center;gap:2px;padding:7px 1px;text-decoration:none;color:var(--soft);font-size:clamp(.68rem,2.7vw,.85rem);line-height:1.3;border-top:3px solid transparent}
+#tabs a.on{color:var(--teal);border-top-color:var(--teal);font-weight:700}#tabs i{font-style:normal;font-size:clamp(1.05rem,4.4vw,1.35rem);line-height:1.15}
 .card{display:block;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;margin:12px 0;box-shadow:0 2px 0 #1c2c3c0d;color:inherit;text-decoration:none}
 .card.child{border-left:6px solid var(--teal)}.card.limits{background:var(--amber)}.card.notice{border:2px dashed var(--cola)}.card.notice span{display:block}
 .card ul,.card ol{margin:0;padding-left:1.2em}
@@ -59,3 +59,125 @@ dialog.light[open]{display:flex;flex-direction:column}
 .choose img{display:block;width:100%;aspect-ratio:1;object-fit:cover;border-radius:5px}
 .pair{display:grid;grid-template-columns:1fr 1fr;gap:0 10px;border-top:1px solid var(--line);padding:8px 0}
 .pair b{grid-column:1/-1;font-size:.85rem;color:var(--teal)}.pair p{margin:0;min-width:0}
+
+/* 🦷 치아 원리 그림 — #/science 와 #/poster 가 함께 씁니다 */
+.tooth{display:block;width:100%;height:auto;max-height:56vh;margin:0 auto;touch-action:manipulation}
+.tooth .gum{fill:#f2c9c4}
+.tooth .enamel{fill:#fdfaf2;stroke:#c9ba99;stroke-width:1.3}
+.tooth .dentin-crown{fill:#eee0c1;stroke:#d6c5a2;stroke-width:.9}
+.tooth .cementum{fill:#e3d1a7;stroke:#bda679;stroke-width:1.1}
+.tooth .dentin-root{fill:#f5ebd6;stroke:#dccbaa;stroke-width:.9}
+.tooth .pulp{fill:#e29aa8}
+.tooth .glint{fill:#fff;opacity:.55}
+.tooth .enamel,.tooth .dentin-crown,.tooth .cementum,.tooth .dentin-root{transition:fill .5s ease}
+.tooth.cola .enamel{fill:#f0e1c1}
+.tooth.cola .dentin-crown{fill:#d9b183}
+.tooth.cola .cementum{fill:#6f3b1b}
+.tooth.cola .dentin-root{fill:#a16236}
+.tooth .pores circle{fill:#8a5a2f;opacity:.22;transition:opacity .45s}
+.tooth.cola .pores circle{opacity:.65}
+.tooth text{font-family:'Gowun Dodum',system-ui,sans-serif;fill:var(--ink)}
+.tooth .lb{font-size:10.5px;font-weight:700}
+.tooth .lb2{font-size:10px;fill:var(--soft)}
+.tooth .lead{fill:none;stroke:#b9ae96;stroke-width:1;stroke-dasharray:3 3}
+.tooth .cola-only{opacity:0;transition:opacity .5s}
+.tooth.cola .cola-only{opacity:1;fill:var(--cola)}
+.tooth [data-layer]{cursor:pointer;transition:filter .2s}
+.tooth .hi{stroke:#0f6b68;stroke-width:2}
+
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 12px}
+.seg-btn{font:inherit;font-size:.92rem;font-weight:700;min-height:54px;padding:8px;border:2px solid var(--line);border-radius:12px;background:#fff;color:var(--soft);cursor:pointer;line-height:1.25}
+.seg-btn.on{border-color:var(--teal);background:var(--teal);color:#fff}
+.tooth-stage{background:linear-gradient(#fdfaf2,#f3eee2);border:1px solid var(--line);border-radius:14px;padding:8px;margin:0 0 4px}
+.tooth-cap{margin:8px 0 12px}
+.layer-chips{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px}
+.chip{font:inherit;font-size:.9rem;font-weight:700;min-height:44px;padding:4px 14px;border:1.5px solid var(--line);border-radius:999px;background:#fff;color:var(--soft);cursor:pointer}
+.chip.on{border-color:var(--teal);color:var(--teal);background:#0f6b680f}
+.layer-info{background:var(--amber);border-radius:12px;padding:14px}
+.layer-info p{margin:6px 0 0}
+.layer-info small{color:var(--soft);font-size:.85rem}
+.layer-name{font-family:'Gowun Batang',serif;font-size:1.1rem}
+.poster-link{margin-top:14px}
+
+/* 🏆 전람회 포스터 */
+body.wide main{max-width:980px}
+.poster-head{background:var(--ink);color:#fbf6ea;border-radius:18px;padding:22px;margin:8px 0 18px;text-align:center}
+.poster-kicker{margin:0 0 8px;letter-spacing:.18em;font-size:.72rem;color:#8fd3cd}
+.poster-head h1{margin:0 0 .5em;font-size:clamp(1.3rem,3vw,2rem);line-height:1.35}
+.poster-meta{margin:0;font-size:.9rem;opacity:.85}
+.poster-tools{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px;text-align:left}
+.poster-tools .btn{margin:0}
+.poster-tools .btn.ghost{background:transparent;color:#fff;border-color:#ffffff66}
+.p-sec{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;margin:14px 0;break-inside:avoid;page-break-inside:avoid}
+.p-sec h2{display:flex;align-items:baseline;gap:10px;margin:0 0 12px;font-size:1.15rem;border-bottom:2px solid var(--line);padding-bottom:8px;break-after:avoid}
+.p-no{font-family:'Gowun Batang',serif;font-size:1rem;color:#fff;background:var(--teal);border-radius:8px;padding:1px 8px}
+.p-field{margin:0 0 12px}
+.p-field:last-child{margin-bottom:0}
+.p-field b{display:block;font-size:.82rem;color:var(--teal);letter-spacing:.04em;margin-bottom:2px}
+.p-field p{margin:0;white-space:pre-wrap}
+.p-grid{display:grid;grid-template-columns:1fr;gap:0}
+.p-list{margin:0;padding-left:1.1em}
+.p-list li{margin:.3rem 0}
+.poster-photos{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:0 0 14px}
+.poster-photos figure{margin:0}
+.poster-photos img{display:block;width:100%;aspect-ratio:4/3;object-fit:contain;background:#0d1822;border-radius:10px;color:#dfe7ee;font-size:.8rem}
+.poster-photos figcaption{font-size:.82rem;color:var(--soft);margin-top:4px;text-align:center}
+.poster-photos .empty-photo{grid-column:1/-1}
+.empty-photo{display:flex;align-items:center;justify-content:center;min-height:130px;border:2px dashed var(--line);border-radius:12px;padding:16px;text-align:center;color:var(--soft);font-size:.9rem;white-space:pre-wrap}
+.p-days{display:grid;gap:8px;margin:0}
+.p-day{border:1px solid var(--line);border-radius:10px;padding:10px}
+.p-day-head{display:flex;justify-content:space-between;align-items:baseline;gap:8px;border-bottom:1px solid var(--line);padding-bottom:4px;margin-bottom:6px}
+.p-day-head b{font-family:'Gowun Batang',serif;font-size:1rem}
+.p-day-head span{font-size:.82rem;color:var(--soft)}
+.p-day-row{display:grid;grid-template-columns:5.2em 1fr;gap:8px;margin:3px 0}
+.p-day-row b{font-size:.8rem;color:var(--teal)}
+.p-day-row p{margin:0;min-width:0;white-space:pre-wrap}
+.p-table{width:100%;border-collapse:collapse;font-size:.9rem;display:none}
+.p-table.print-only{display:none}
+.p-table th,.p-table td{border:1px solid var(--line);padding:8px;text-align:left;vertical-align:top;white-space:pre-wrap;min-width:64px}
+.p-table thead th{background:var(--amber);font-size:.82rem;color:var(--teal);white-space:nowrap}
+.p-tooth{display:grid;grid-template-columns:1fr;gap:12px;align-items:start}
+.p-tooth .tooth{max-height:none;max-width:320px;margin:0 auto;background:linear-gradient(#fdfaf2,#f3eee2);border:1px solid var(--line);border-radius:12px;padding:6px}
+.poster-foot{margin:20px 0 0;text-align:center;font-size:.78rem;color:var(--soft)}
+@media (min-width:720px){
+  .p-grid{grid-template-columns:1fr 1fr;gap:0 14px}
+  .p-tooth{grid-template-columns:320px 1fr}
+  .p-days{display:none}
+  .p-table.print-only{display:table}
+}
+
+/* 🖨️ 포스터 인쇄 / PDF 저장 — A4 세로 한 장 흐름 */
+@media print{
+  @page{size:A4 portrait;margin:10mm}
+  html,body{background:#fff!important;background-image:none!important;color:#111}
+  body{font-size:10pt;line-height:1.45}
+  *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  #top,#tabs,#banner,#toast,.noprint,.notice,.loading,dialog.light{display:none!important}
+  main,body.wide main{max-width:none;margin:0;padding:0}
+  .card,.p-sec,.hero{box-shadow:none}
+  .poster-head{border-radius:0;padding:5mm;margin:0 0 3mm}
+  .poster-head h1{font-size:19pt;margin-bottom:2mm}
+  .poster-kicker{font-size:7.5pt;margin-bottom:2mm}
+  .poster-meta{font-size:9pt}
+  .p-sec{margin:0 0 3mm;padding:3.5mm;border-radius:0;border-color:#bbb}
+  .p-sec h2{font-size:12pt;margin:0 0 2.5mm;padding-bottom:1.5mm;border-color:#bbb}
+  .p-no{font-size:9pt;padding:0 2mm;border-radius:2mm}
+  .p-field{margin-bottom:2.5mm}
+  .p-field b{font-size:8pt}
+  .p-grid{grid-template-columns:1fr 1fr;gap:0 6mm}
+  .poster-photos{gap:4mm;margin-bottom:3mm}
+  .poster-photos img{height:46mm;aspect-ratio:auto;background:#f2ece0}
+  .empty-photo{min-height:40mm}
+  .p-days{display:none}
+  .p-table,.p-table.print-only{display:table;font-size:7.6pt;line-height:1.32}
+  .p-table th,.p-table td{padding:.85mm 1.1mm;border-color:#bbb;min-width:0}
+  .p-table th:nth-child(1),.p-table td:nth-child(1),.p-table th:nth-child(2),.p-table td:nth-child(2){white-space:nowrap}
+  .p-table thead th{font-size:7.2pt}
+  .p-tooth{grid-template-columns:55mm 1fr;gap:5mm}
+  .p-tooth .tooth{max-width:55mm;max-height:none}
+  .p-list li{margin:.18rem 0}
+  .poster-foot{font-size:7pt;margin-top:3mm}
+  a{color:inherit;text-decoration:none}
+  blockquote{background:var(--amber)!important}
+  .poster a[href]::after{content:''}
+}

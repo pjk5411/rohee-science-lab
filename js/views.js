@@ -3,6 +3,7 @@ import * as store from './store.js';
 import * as drive from './drive.js';
 import { h, toast, toLocalInput, fmt, elapsed } from './util.js';
 import { exifDate } from './image.js';
+import { toothSVG } from './tooth.js';
 
 let dirty = false;
 export const isDirty = () => dirty;
@@ -82,6 +83,8 @@ function home({ project, observations, rerender }) {
     h('a', { class: 'btn big', href: '#/obs/new' }, '📷 오늘의 관찰 기록하기'),
     h('h2', {}, '처음 기록'), h('div', { class: 'slots' }, slot(0), slot(1)),
     !project && h('a', { class: 'card notice', href: '#/plan' }, h('b', {}, '탐구 계획서가 아직 저장되지 않았어요'), h('span', {}, '콜라에 담근 시각을 적어야 지난 시간이 계산돼요 →')),
+    h('a', { class: 'card notice poster-link', href: '#/poster' }, h('b', {}, '🏆 과학전람회 포스터'),
+      h('span', {}, '사진과 기록을 모아 전람회 포스터로 보고 인쇄해요 →')),
     list.length > 0 && [h('h2', {}, '최근 관찰'), obsCard(list[list.length - 1], project)]);
 }
 
@@ -116,6 +119,7 @@ function plan(ctx) {
         p?.colaHistory?.length ? h('ul', {}, p.colaHistory.map(c => h('li', {}, fmt(date(c.at)) + (c.memo ? ' — ' + c.memo : '')))) : h('p', { class: 'empty' }, '적은 교체 기록이 없어요')),
       limits,
       h('a', { class: 'btn big', href: '#/plan/edit' }, p ? '계획서 고치기' : '계획서 쓰기'),
+      h('a', { class: 'btn ghost', href: '#/poster' }, '🏆 전람회 포스터 보기'),
       p && state.guardian && history(null, d => [d.topic, d.prediction && '예상: ' + d.prediction]));
   }
   const inputs = Object.fromEntries(PLAN.map(([k, , ph, preset]) => [k, area(p ? p[k] : preset, ph, k === 'topic' ? 2 : 3)]));
@@ -360,4 +364,161 @@ function compare({ project, observations, rerender }) {
     h('p', { class: 'hint' }, '빛, 거리, 각도가 다르면 색과 크기가 다르게 보일 수 있어요. 사진을 누르면 크게 볼 수 있어요.'));
 }
 
-export const views = { home, plan, journal, compare, obs, guardian };
+// ── 🦷 치아 원리 ────────────────────────────────────────────
+// 아이가 손가락으로 눌러 보는 그림이라, 설명은 짧고 쉬운 말로 둡니다.
+const LAYERS = {
+  enamel: ['법랑질', '치아 머리 겉', '치아 머리 겉을 덮는 단단한 갑옷이에요. 몸에서 가장 단단한 부분이라, 콜라에 담가도 색이 아주 천천히 변해요.'],
+  dentin: ['상아질', '법랑질 안쪽과 뿌리 속', '치아 머리 안쪽과 뿌리 대부분을 채우는 층이에요. 법랑질보다 무르고 작은 구멍이 많아서, 콜라 색소와 산이 스며들기 쉬워요.'],
+  cementum: ['시멘트질', '치아 뿌리 겉', '치아 뿌리 겉을 얇게 덮는 층이에요. 단단한 법랑질이 없어서 콜라 색소가 가장 먼저 스며들고, 진한 갈색이 돼요.'],
+  pulp: ['치수 (신경)', '치아 가운데', '이가 아프다고 느끼는 신경과 피가 지나가는 곳이에요. 겉이 녹아 이곳까지 닿으면 이가 시리고 아파요.']
+};
+
+function science({ observations }) {
+  const list = visible(observations);
+  const svg = toothSVG();
+  const bNormal = h('button', { type: 'button', class: 'seg-btn on', 'aria-pressed': 'true' }, '🦷 원래 하얀 치아');
+  const bCola = h('button', { type: 'button', class: 'seg-btn', 'aria-pressed': 'false' }, '🥤 콜라에 담근 뒤 (1일차)');
+  const cap = h('p', { class: 'hint tooth-cap' });
+  const name = h('b', { class: 'layer-name' });
+  const where = h('small', {});
+  const desc = h('p', {});
+  const chips = {};
+
+  function pick(key) {
+    const [n, w, d] = LAYERS[key] || LAYERS.enamel;
+    name.textContent = n; where.textContent = w; desc.textContent = d;
+    svg.querySelectorAll('[data-layer]').forEach(el => el.classList.toggle('hi', el.dataset.layer === key));
+    Object.entries(chips).forEach(([k, b]) => b.classList.toggle('on', k === key));
+  }
+  function setState(cola) {
+    svg.classList.toggle('cola', cola);
+    bNormal.classList.toggle('on', !cola); bNormal.setAttribute('aria-pressed', String(!cola));
+    bCola.classList.toggle('on', cola); bCola.setAttribute('aria-pressed', String(cola));
+    cap.textContent = cola
+      ? '콜라에 담근 지 1일차예요. 단단한 머리는 아직 하얀 편인데, 무른 뿌리는 진한 갈색으로 변했어요. (눈으로 본 모습을 크게 그린 그림이에요)'
+      : '아직 아무것도 담그지 않은 하얀 유치예요. 뿌리 겉에는 법랑질 같은 갑옷이 없어서 작은 구멍이 많아요.';
+  }
+  bNormal.onclick = () => setState(false);
+  bCola.onclick = () => setState(true);
+  const chipRow = h('div', { class: 'layer-chips' }, Object.entries(LAYERS).map(([k, [n]]) =>
+    (chips[k] = h('button', { type: 'button', class: 'chip', onclick: () => pick(k) }, n))));
+  svg.addEventListener('tooth:pick', e => pick(e.detail));
+  setState(false); pick('enamel');
+
+  const empty = list.length === 0;
+  const day = list.find(o => o.dayNumber === 1) || null;
+  const mine = day && (day.color || day.surface || day.bubbles || day.childNote);
+  return h('div', {},
+    h('h1', {}, '🦷 치아는 어떻게 생겼을까?'),
+    h('p', { class: 'hint' }, '콜라에 담근 유치를 보면서, 치아가 어떤 층으로 되어 있는지 하나씩 찾아봐요.'),
+    h('section', { class: 'card tooth-card' },
+      h('div', { class: 'seg', role: 'group', 'aria-label': '치아 상태 고르기' }, bNormal, bCola),
+      h('div', { class: 'tooth-stage' }, svg), cap,
+      chipRow,
+      h('div', { class: 'layer-info' }, h('p', {}, name, ' ', where), desc)),
+    h('section', { class: 'card' }, h('h3', {}, '왜 뿌리가 더 빨리 진해질까?'),
+      h('ul', { class: 'p-list' },
+        h('li', {}, '치아 머리 겉은 법랑질이라 단단한 갑옷이 있어요. 그래서 콜라에 담가도 색이 천천히 변해요.'),
+        h('li', {}, '치아 뿌리 겉은 시멘트질이에요. 얇고 무르고, 밑에 있는 상아질에는 작은 구멍이 많아요.'),
+        h('li', {}, '그래서 콜라 색소와 산이 뿌리로 먼저 스며들어, 1일차에도 뿌리 쪽이 진한 갈색으로 보여요.'))),
+    h('section', { class: 'card' }, h('h3', {}, '그래서 양치와 헹굼이 중요해요'),
+      h('ul', { class: 'p-list' },
+        h('li', {}, '콜라를 마신 뒤에는 물로 입을 헹구고, 하루 두 번 이를 닦아요.'),
+        h('li', {}, '그러면 콜라의 당과 산이 입 안에 오래 머물지 않아요.'),
+        h('li', {}, '잠들기 전에는 꼭 닦아요. 자는 동안에는 침이 줄어서 산이 이에 더 오래 붙어 있어요.'))),
+    mine && h('section', { class: 'card child' }, h('h3', {}, '우리 사진에서 본 것 (1일차)'),
+      h('dl', {}, [['색깔', day.color], ['표면', day.surface], ['기포', day.bubbles]].map(([k, v]) =>
+        h('div', {}, h('dt', {}, k), h('dd', { class: v ? '' : 'empty' }, v || '적지 않았어요')))),
+      day.childNote && h('blockquote', {}, day.childNote)),
+    h('section', { class: 'card limits' }, h('h3', {}, '여기서 조심할 점'),
+      h('p', {}, '겉색만 보고 “치아가 녹았다”고 확정할 수는 없어요. 진짜 녹았는지(탈회) 알아보려면 현미경으로 보거나 단단함을 재는 실험이 필요해요. 우리 기록은 눈과 사진으로 본 겉모습을 남긴 것이에요.')),
+    h('div', { class: 'row' },
+      h('a', { class: 'btn ghost', href: '#/journal' }, '📓 관찰 일지'),
+      h('a', { class: 'btn ghost', href: '#/poster' }, '🏆 전람회 포스터')),
+    empty && h('p', { class: 'hint' }, '사진을 올리면 이 그림과 우리 기록을 나란히 볼 수 있어요.'));
+}
+
+// ── 🏆 전람회 포스터 ────────────────────────────────────────
+const shortDate = d => d ? `${d.getFullYear()}.${String(d.getMonth() + 1).padStart(2, '0')}.${String(d.getDate()).padStart(2, '0')}` : '';
+const EMPTY = '아직 적지 않았어요';
+
+function poster({ project: p, observations, rerender }) {
+  const list = visible(observations);
+  const shot = list.filter(o => photoList(o).length);
+  const start = date(p?.startAt);
+  const end = list.length ? date(list[list.length - 1].observedAt) : null;
+  const first = shot[0];
+  const latest = shot[shot.length - 1];
+  const fields = [['탐구 동기', p?.motive], ['탐구 질문', p?.question || '콜라에 담근 유치는 시간에 따라 어떻게 변할까?'], ['나의 예상', p?.prediction]];
+  const rows = [['색깔', 'color'], ['표면', 'surface'], ['기포', 'bubbles'], ['콜라 모습', 'solution'], ['나의 말', 'childNote']];
+  const sec = (no, title, ...kids) => h('section', { class: 'p-sec' }, h('h2', {}, h('span', { class: 'p-no' }, no), title), ...kids);
+  const pair = (label, value) => h('div', { class: 'p-field' }, h('b', {}, label), h('p', { class: value ? '' : 'empty' }, value || EMPTY));
+  const pic = (o, label) => h('figure', {}, img(photoList(o)[0]),
+    h('figcaption', {}, `${label} · ${o.dayNumber}일차 (${shortDate(date(o.observedAt))})`));
+  // 폰에서는 표가 너무 좁아서 날짜별 카드로 보여 주고, 인쇄(종이 A4)와 넓은 화면에서는 표로 보여 줍니다.
+  const dayCard = o => h('div', { class: 'p-day' },
+    h('div', { class: 'p-day-head' }, h('b', {}, `${o.dayNumber}일차`), h('span', {}, shortDate(date(o.observedAt)))),
+    rows.map(([label, k]) => o[k] && h('div', { class: 'p-day-row' }, h('b', {}, label), h('p', {}, o[k]))));
+
+  return h('div', { class: 'poster' },
+    h('header', { class: 'poster-head' },
+      h('p', { class: 'poster-kicker' }, 'SCIENCE LAB · 과학전람회 포스터'),
+      h('h1', {}, p?.topic || '콜라에 담근 유치는 시간에 따라 어떻게 변할까?'),
+      h('p', { class: 'poster-meta' }, [p?.researcher ? `연구자 ${p.researcher}` : null,
+        start ? `관찰 기간 ${shortDate(start)} ~ ${end ? shortDate(end) : '진행 중'}` : null,
+        list.length ? `관찰 ${list.length}회` : null].filter(Boolean).join(' · ')),
+      h('div', { class: 'poster-tools noprint' },
+        h('button', { class: 'btn', type: 'button', onclick: async e => {
+          const btn = e.target;
+          btn.disabled = true; btn.textContent = '인쇄 준비 중…';
+          // 사진이 다 그려진 뒤에 인쇄해야 포스터에 사진이 빠지지 않아요.
+          await Promise.all([...document.querySelectorAll('.poster img')].map(i => i.decode?.().catch(() => {})));
+          window.print();
+          btn.disabled = false; btn.textContent = '🖨️ 포스터 인쇄 / PDF 저장';
+        } }, '🖨️ 포스터 인쇄 / PDF 저장'),
+        h('a', { class: 'btn ghost', href: '#/home' }, '← 연구실로 돌아가기')),
+      h('p', { class: 'hint noprint' }, '인쇄 창에서 대상을 “PDF로 저장”으로 고르면 PDF 파일이 돼요. 종이는 A4 세로에 맞춰져 있어요.')),
+    shot.length > 0 && driveBar(rerender),
+    sec('01', '탐구 동기와 질문', h('div', { class: 'p-grid' }, fields.map(([l, v]) => pair(l, v)))),
+    sec('02', '준비물과 변인',
+      pair('준비물', p?.materials),
+      h('div', { class: 'p-grid' },
+        pair('독립변인 (바꾸는 것)', p?.independent || '콜라에 담근 시간'),
+        pair('종속변인 (살펴보는 것)', p?.dependent || '유치의 겉모습 (색깔, 표면 등)'),
+        pair('통제변인 (똑같이 하는 것)', p?.controlled)),
+      pair('실험 조건', p?.conditions),
+      pair('유치 정보', p?.toothInfo)),
+    sec('03', '콜라와 시간',
+      pair('콜라에 처음 담근 시각', start ? fmt(start) : ''),
+      h('div', { class: 'p-field' }, h('b', {}, '콜라 교체 이력'),
+        p?.colaHistory?.length
+          ? h('ul', { class: 'p-list' }, p.colaHistory.map(c => h('li', {}, fmt(date(c.at)) + (c.memo ? ' — ' + c.memo : ''))))
+          : h('p', { class: 'empty' }, '교체한 기록이 없어요'))),
+    sec('04', '날짜별 관찰 기록',
+      shot.length
+        ? h('div', { class: 'poster-photos' }, pic(first, '처음'),
+            latest !== first ? pic(latest, '최근') : h('figure', { class: 'empty-photo' }, h('p', {}, '아직 비교할 사진이 한 장이에요.\n날이 지나면 여기에 나란히 들어가요.')))
+        : h('div', { class: 'poster-photos' }, h('figure', { class: 'empty-photo' }, h('p', {}, '관찰 사진을 올리면 여기에 나란히 들어가요'))),
+      list.length
+        ? [h('div', { class: 'p-days' }, list.map(dayCard)),
+          h('table', { class: 'p-table print-only' },
+            h('thead', {}, h('tr', {}, h('th', {}, '일차'), h('th', {}, '날짜'), rows.map(([l]) => h('th', {}, l)))),
+            h('tbody', {}, list.map(o => h('tr', {},
+              h('th', { scope: 'row' }, `${o.dayNumber}일차`), h('td', {}, shortDate(date(o.observedAt))),
+              rows.map(([, k]) => h('td', { class: o[k] ? '' : 'empty' }, o[k] || '–'))))))]
+        : h('p', { class: 'empty' }, '아직 저장한 관찰 기록이 없어요.')),
+    sec('05', '치아 구조로 살펴본 원리',
+      h('div', { class: 'p-tooth' }, toothSVG(),
+        h('ul', { class: 'p-list' },
+          h('li', {}, '치아 머리 겉은 법랑질이라는 단단한 갑옷이 막고 있어 색이 천천히 변해요.'),
+          h('li', {}, '치아 뿌리 겉은 시멘트질이라 얇고 무르고, 안쪽 상아질에는 작은 구멍이 많아 콜라 색소와 산이 먼저 스며들어요.'),
+          h('li', {}, '겉색 변화만으로는 탈회(녹는 것)를 확정할 수 없어요. 색은 스며든 색소의 흔적이에요.')))),
+    sec('06', '탐구의 한계와 더 알아보고 싶은 점',
+      h('ul', { class: 'p-list' },
+        h('li', {}, '유치 1개만 관찰했어요.'),
+        h('li', {}, '물에 담근 치아 같은 대조군이 없어요.'),
+        h('li', {}, '눈과 사진으로 본 겉모습만으로는 치아가 녹았는지(탈회) 확정할 수 없어요. 빛, 거리, 각도에 따라 색이 다르게 보일 수도 있어요.'))),
+    h('p', { class: 'poster-foot' }, 'SCIENCE LAB · 어린이 과학 연구 일지 · 사진은 가족 구글 드라이브에만 저장되어 있습니다'));
+}
+
+export const views = { home, plan, journal, compare, obs, guardian, science, poster };

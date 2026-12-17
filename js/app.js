@@ -26,7 +26,8 @@ function header() {
 }
 
 function nav(route) {
-  const items = [['home', '연구실', '🔬'], ['plan', '계획서', '🧭'], ['journal', '관찰 일지', '📓'], ['compare', '비교', '🔍']];
+  // 390px 폰에서도 한 줄에 들어가도록 짧은 이름을 씁니다(아이콘과 함께 읽힙니다).
+  const items = [['home', '연구실', '🔬'], ['plan', '계획서', '🧭'], ['journal', '일지', '📓'], ['compare', '비교', '🔍'], ['science', '원리', '🦷']];
   if (state.guardian) items.push(['guardian', '보호자', '🔑']);
   tabs.hidden = false;
   tabs.replaceChildren(...items.map(([r, label, icon]) =>
@@ -40,6 +41,7 @@ async function render() {
   lastHash = location.hash;
   const [route = 'home', a, b] = location.hash.replace(/^#\//, '').split('?')[0].split('/').filter(Boolean);
   const query = new URLSearchParams(location.hash.split('?')[1] || '');
+  document.body.classList.toggle('wide', route === 'poster');
   nav(route);
   view.replaceChildren(h('p', { class: 'loading' }, '기록을 불러오는 중…'));
   try {
@@ -61,6 +63,7 @@ async function render() {
 }
 
 function denied() {
+  document.body.classList.remove('wide');
   tabs.hidden = true;
   const id = state.user.uid;
   view.replaceChildren(h('section', { class: 'card' },
@@ -74,6 +77,7 @@ function denied() {
 
 // 처음 한 번(또는 연결을 해제한 뒤)만 보이는 홈. 별도 아이디·비밀번호는 없습니다.
 function welcome() {
+  document.body.classList.remove('wide');
   tabs.hidden = true;
   view.replaceChildren(h('div', {},
     h('section', { class: 'hero' }, h('p', { class: 'eyebrow' }, 'PROJECT 001'), h('h1', {}, '콜라에 담근 유치는 시간에 따라 어떻게 변할까?')),
