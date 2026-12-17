@@ -310,4 +310,54 @@ function guardian(ctx) {
     h('p', { class: 'hint' }, '보호자 모드는 실수를 막는 화면 구분입니다. 자료 보안은 구글 계정과 Firebase 규칙이 담당합니다.'));
 }
 
-export const views = { home, plan, journal, obs, guardian };
+// 비교 화면에서 고른 기록·사진을 기억합니다(저장하지 않는 화면 상태).
+const pick = [{}, {}];
+
+function compare({ project, observations, rerender }) {
+  const list = visible(observations).filter(o => photoList(o).length);
+  const head = h('h1', {}, '사진 비교');
+  if (!list.length) return h('div', {}, head, h('p', { class: 'card empty' }, '비교할 사진이 아직 없어요.'),
+    h('a', { class: 'btn big', href: '#/obs/new' }, '📷 관찰 기록하기'));
+  const start = date(project?.startAt);
+  // 좁은 선택 칸에서 잘리지 않게 짧게 씁니다. 같은 일차가 여러 개면 시각으로 구분합니다.
+  const title = o => {
+    const d = date(o.observedAt);
+    const same = list.filter(x => x.dayNumber === o.dayNumber).length > 1;
+    return `${o.dayNumber}일차 · ` + (same ? `${d.getHours()}:${String(d.getMinutes()).padStart(2, '0')}` : `${d.getMonth() + 1}/${d.getDate()}`);
+  };
+  const rec = i => list.find(o => o.id === pick[i].id) || list[i ? list.length - 1 : 0];
+  const cols = h('div', { class: 'compare' });
+  const notes = h('div', {});
+  let shown = false;
+
+  function column(i) {
+    const o = rec(i), photos = photoList(o);
+    const p = photos.find(x => x.id === pick[i].photo) || photos[0];
+    const select = h('select', { 'aria-label': i ? '나중 기록' : '처음 기록', onchange: () => { pick[i] = { id: select.value }; shown = false; draw(); } },
+      list.map(x => h('option', { value: x.id }, title(x))));
+    select.value = o.id;
+    return h('section', {},
+      h('p', { class: 'side' }, i ? '나중' : '처음'), select,
+      h('button', { type: 'button', class: 'zoom', 'aria-label': `${o.dayNumber}일차 사진 크게 보기`, onclick: () => lightbox(p) }, img(p, 'big')),
+      photos.length > 1 && h('div', { class: 'choose' }, photos.map((x, n) => h('button', { type: 'button', class: x === p ? 'on' : '', 'aria-label': `${n + 1}번 사진`,
+        onclick: () => { pick[i] = { id: o.id, photo: x.id }; draw(); } }, img(x)))),
+      h('p', { class: 'hint' }, fmt(date(o.observedAt)), h('br'), elapsed(start, date(o.observedAt))));
+  }
+
+  function draw() {
+    cols.replaceChildren(column(0), column(1));
+    const rows = [['색깔', 'color'], ['표면', 'surface'], ['기포', 'bubbles'], ['콜라 모습', 'solution'], ['찍은 조건', 'condition'], ['나의 말', 'childNote']];
+    notes.replaceChildren(shown
+      ? h('section', { class: 'card' }, h('h3', {}, '그때 적어 둔 기록'),
+          rows.map(([label, k]) => [rec(0), rec(1)].some(o => o[k]) && h('div', { class: 'pair' }, h('b', {}, label),
+            [rec(0), rec(1)].map(o => h('p', { class: o[k] ? 'pre' : 'empty' }, o[k] || '적지 않았어요')))))
+      : h('button', { class: 'btn', type: 'button', onclick: () => { shown = true; draw(); } }, '그때 적은 말 보기'));
+  }
+  draw();
+  return h('div', {}, head, driveBar(rerender),
+    h('section', { class: 'card child' }, h('h3', {}, '먼저 눈으로 찾아봐요'), h('p', {}, '두 사진에서 달라 보이는 곳은 어디일까요? 찾았으면 손가락으로 가리키며 말해 봐요.')),
+    cols, notes,
+    h('p', { class: 'hint' }, '빛, 거리, 각도가 다르면 색과 크기가 다르게 보일 수 있어요. 사진을 누르면 크게 볼 수 있어요.'));
+}
+
+export const views = { home, plan, journal, compare, obs, guardian };

@@ -26,7 +26,7 @@ function header() {
 }
 
 function nav(route) {
-  const items = [['home', '연구실', '🔬'], ['plan', '계획서', '🧭'], ['journal', '관찰 일지', '📓']];
+  const items = [['home', '연구실', '🔬'], ['plan', '계획서', '🧭'], ['journal', '관찰 일지', '📓'], ['compare', '비교', '🔍']];
   if (state.guardian) items.push(['guardian', '보호자', '🔑']);
   tabs.hidden = false;
   tabs.replaceChildren(...items.map(([r, label, icon]) =>
